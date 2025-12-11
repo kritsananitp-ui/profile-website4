@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio - Bento Grid</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        background: '#0f172a', /* Slate 900 */
+                        surface: '#1e293b',    /* Slate 800 */
+                        primary: '#6366f1',    /* Indigo 500 */
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Grid Layout แบบกำหนด Area */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Mobile: 1 คอลัมน์ */
+            grid-auto-rows: min-content; /* Mobile: ความสูงแถวตามเนื้อหา */
+            gap: 1rem;
+            padding: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Desktop Layout (md ขึ้นไป) */
+        @media (min-width: 768px) {
+            .bento-grid {
+                grid-template-columns: repeat(4, 1fr);
+                grid-template-rows: repeat(4, 180px); /* Desktop: ความสูงแถวคงที่ */
+                grid-template-areas: 
+                    "intro    intro    social   map"
+                    "intro    intro    tech     tech"
+                    "project1 project1 project2 about"
+                    "project1 project1 project2 exp";
+            }
+        }
+
+        /* กำหนด Area ให้แต่ละกล่อง */
+        .area-intro    { grid-area: intro; }
+        .area-social   { grid-area: social; }
+        .area-map      { grid-area: map; }
+        .area-tech     { grid-area: tech; }
+        .area-project1 { grid-area: project1; }
+        .area-project2 { grid-area: project2; }
+        .area-about    { grid-area: about; }
+        .area-exp      { grid-area: exp; }
+
+        /* Mobile Reset: ป้องกัน Grid Area เพี้ยนในมือถือ */
+        @media (max-width: 767px) {
+            .bento-card {
+                grid-area: auto !important; /* ให้เรียงตามลำดับ HTML ในมือถือ */
+                min-height: auto; /* ให้ความสูงยืดตามเนื้อหา */
+            }
+        }
+
+        /* การตกแต่งกล่อง */
+        .bento-card {
+            background-color: white;
+            border-radius: 1.5rem; /* 24px */
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Dark mode styles via parent class */
+        .dark .bento-card {
+            background-color: #1e293b; /* Slate 800 */
+            border-color: #334155;
+            color: #f8fafc;
+        }
+
+        .bento-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            z-index: 10;
+        }
+
+        /* Noise Texture Overlay (Optional Aesthetic) */
+        .noise-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        
+        /* Carousel Styles */
+        .carousel-slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.7s ease-in-out;
+            z-index: 1;
+        }
+        .carousel-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        /* --- ซ่อน Scrollbar แต่ยังเลื่อนได้ --- */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-[#0f172a] text-slate-800 dark:text-slate-100 transition-colors duration-300 min-h-screen font-sans pb-10">
+
+    <!-- Navbar -->
+    <nav class="flex justify-between items-center max-w-[1200px] mx-auto px-6 py-2 mt-1">
+        <div class="text-xl font-bold tracking-tight">Portfolio.</div>
+        <button id="theme-toggle" class="p-2 rounded-full bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 transition">
+            <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+            <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+        </button>
+    </nav>
+
+    <!-- Main Grid Container -->
+    <main class="bento-grid">
+
+        <!-- 1. Intro / Profile (Large Box) -->
+        <div class="bento-card area-intro flex flex-col bg-gradient-to-br from-indigo-50 to-white dark:from-slate-800 dark:to-slate-900 !border-indigo-100 dark:!border-slate-700 overflow-y-auto min-h-[400px] md:min-h-0 no-scrollbar">
+            <div class="noise-bg"></div>
+            <div class="z-10 relative flex-1">
+                <div class="w-20 h-20 rounded-full bg-indigo-500 mb-4 overflow-hidden border-4 border-white dark:border-slate-700 shadow-lg shrink-0">
+                    <img src="https://i.postimg.cc/PJwrmZR8/112477.jpg" alt="Profile" class="w-full h-full object-cover">
+                </div>
+                <h1 class="text-3xl md:text-4xl font-bold mb-2 tracking-tight text-indigo-600 dark:text-indigo-400">สวัสดีครับ, ผม <br> <span class="text-slate-600 dark:text-white">KRITSANA NITAN.</span></h1>
+                <p class="text-lg text-slate-600 dark:text-slate-400 mt-2 max-w-md pb-4">
+                    PRODUCT ENGINEER ที่หลงใหลการวิเคราะห์ปัญหาและการพัฒนาคุณภาพผลิตภัณฑ์ เชี่ยวชาญด้าน Analyze, Development, VE, Cost down, Control Production line
+                </p>
+            </div>
+            
+            <div class="flex gap-3 mt-6 z-10 relative pb-2 shrink-0">
+                <!-- ปุ่มเรียก Modal -->
+                <button onclick="openContactModal()" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-medium transition shadow-lg shadow-indigo-500/30 flex items-center justify-center cursor-pointer">
+                    ติดต่อผม
+                </button>
+                <!-- แก้ไขปุ่ม ดู CV ตรงนี้ -->
+                <a href="https://drive.google.com/file/d/1jvkOhoRfSpEkXWRq8Aa_R9dNR7uOBKj6/view?usp=sharing" target="_blank" class="px-6 py-2 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full font-medium transition flex items-center justify-center">
+                    ดู CV
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. Clients / Partners -->
+        <div class="bento-card area-social bg-white dark:bg-slate-800 border-2 !border-indigo-500/50 flex flex-col justify-center items-center gap-3 hover:!border-indigo-500 transition duration-300 group cursor-default min-h-[160px]">
+            <h3 class="text-indigo-600 dark:text-indigo-400 font-bold text-sm uppercase tracking-wide">Support Customer</h3>
+            
+            <!-- Logo Container -->
+            <div class="flex items-center justify-center gap-2">
+                 <!-- Mock Company Logos -->
+                 <!-- ปรับสีโลโก้ Canon เป็นสีแดง (text-red-600) -->
+                 <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold text-red-600 shadow-sm border border-slate-200 dark:border-slate-600" title="Client 1">
+                    Canon
+                 </div>
+                 <!-- ปรับสีโลโก้ Ricoh เป็นสีแดง (text-red-600) -->
+                 <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold text-red-600 shadow-sm border border-slate-200 dark:border-slate-600" title="Client 2">
+                    Ricoh
+                 </div>
+                 <!-- ตัวเลขเพิ่ม -->
+                 <div class="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-[10px] text-slate-400 border border-dashed border-slate-300 dark:border-slate-600">
+                    +2
+                 </div>
+            </div>
+            
+            <span class="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Trusted Partner</span>
+        </div>
+
+        <!-- 3. Location / Map -->
+        <a href="https://maps.app.goo.gl/XARCEEP7HWtPsbgY7" target="_blank" class="bento-card area-map !p-0 relative group cursor-pointer block min-h-[200px]">
+            <!-- 1. เปลี่ยน src เป็นรูปวิวเมืองสวยๆ หรือรูปแผนที่นิ่งๆ -->
+            <img src="https://i.postimg.cc/0yJ75VG8/112896.jpg" 
+                 class="w-full h-full object-cover opacity-60 group-hover:opacity-80 transition duration-500 grayscale group-hover:grayscale-0"
+                 alt="Location Map">
+            
+            <!-- 2. เปลี่ยนชื่อสถานที่ตรงนี้ -->
+            <div class="absolute bottom-4 left-4 bg-white/90 dark:bg-black/80 px-3 py-1 rounded-full text-xs font-bold backdrop-blur-sm shadow-sm z-20">
+                📍 Rayong, TH
+            </div>
+        </a>
+
+        <!-- 4. Tech Stack -->
+        <div class="bento-card area-tech flex flex-col justify-center overflow-y-auto min-h-[180px] no-scrollbar">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2 sticky top-0 bg-white dark:bg-[#1e293b] py-2 z-10">
+                <i data-lucide="cpu" class="text-indigo-500"></i> Tech Skill
+            </h3>
+            <div class="flex flex-wrap gap-2 pb-2">
+                <!-- Badges -->
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-lg text-sm font-semibold">Support New model</span>
+                <span class="px-3 py-1 bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200 rounded-lg text-sm font-semibold">BOM</span>
+                <span class="px-3 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded-lg text-sm font-semibold">ECN</span>
+                <span class="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 rounded-lg text-sm font-semibold">Wep App</span>
+                <span class="px-3 py-1 bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200 rounded-lg text-sm font-semibold">Microsoft</span>
+                <span class="px-3 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 rounded-lg text-sm font-semibold">Email ( Outlook, Fox mail)</span>
+            </div>
+        </div>
+
+        <!-- 5. Featured Project 1 (Large - Carousel) -->
+        <!-- เพิ่ม onclick="openImageModal()" เพื่อเปิดรูปขยาย -->
+        <div class="bento-card area-project1 !p-0 group cursor-pointer relative min-h-[300px]" id="project-carousel" onclick="openImageModal()">
+             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10 pointer-events-none"></div>
+             
+             <!-- Carousel Images Container -->
+             <div id="carousel-images-container">
+                <img src="https://i.postimg.cc/nLQzr0LR/rabb-y-mkh-nx-pkrn.png" class="carousel-slide active" alt="Project 1 Slide 1">
+                <img src="https://i.postimg.cc/1zQJtYmL/rabb-b-nth-kkh-xm-lf-n-ni-lin-phl-t.png" class="carousel-slide" alt="Project 1 Slide 2">
+                <img src="https://i.postimg.cc/fT6rDFHK/Record-JIG-RMT.png" class="carousel-slide" alt="Project 1 Slide 3">
+             </div>
+             
+             <!-- Dots Navigation -->
+             <!-- เพิ่ม event.stopPropagation() เพื่อไม่ให้กดจุดแล้วเด้งรูปขยาย -->
+             <div class="absolute top-4 right-4 z-30 flex gap-2">
+                 <button onclick="event.stopPropagation(); setSlide(0)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white transition-all duration-300 opacity-100 hover:scale-125 focus:outline-none"></button>
+                 <button onclick="event.stopPropagation(); setSlide(1)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/50 transition-all duration-300 hover:bg-white hover:scale-125 focus:outline-none"></button>
+                 <button onclick="event.stopPropagation(); setSlide(2)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-white/50 transition-all duration-300 hover:bg-white hover:scale-125 focus:outline-none"></button>
+             </div>
+
+             <div class="absolute bottom-0 left-0 p-6 z-20 w-full pointer-events-none">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <span class="text-indigo-400 text-sm font-bold tracking-wider uppercase mb-1 block">Wep App</span>
+                        <h3 class="text-3xl text-white font-bold">Achievement</h3>
+                        <p class="text-gray-300 text-sm mt-1 line-clamp-2">แพลตฟอร์มสำหรับการใช้งานที่หลากหลายในองค์กร</p>
+                    </div>
+                    <!-- ปุ่ม Link: เพิ่ม pointer-events-auto และ event.stopPropagation() -->
+                    <div class="bg-white/20 p-3 rounded-full backdrop-blur-md hover:bg-white/40 transition pointer-events-auto" onclick="event.stopPropagation()">
+                        <i data-lucide="arrow-up-right" class="text-white"></i>
+                    </div>
+                </div>
+             </div>
+        </div>
+
+        <!-- 6. Project 2 (Vertical/Tall) -->
+        <div class="bento-card area-project2 flex flex-col !p-0 overflow-hidden group min-h-[300px]">
+            <div class="h-1/2 overflow-hidden bg-pink-100 dark:bg-pink-900/20 relative">
+                 <img src="https://images.unsplash.com/photo-1555421689-d68471e189f2?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" class="w-full h-full object-cover opacity-90 group-hover:scale-110 transition duration-500">
+            </div>
+            <div class="flex-1 p-6 flex flex-col justify-center">
+                <div class="w-10 h-10 bg-pink-500 rounded-lg flex items-center justify-center mb-4 text-white">
+                    <i data-lucide="smartphone"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Product Engineer</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400">การควบคุมการผลิตและพัฒนาผลิตภัณฑ์คือหัวใจหลัก</p>
+            </div>
+        </div>
+
+        <!-- 7. About Me (Small) -->
+        <div class="bento-card area-about flex flex-col justify-center items-start bg-emerald-50 dark:bg-emerald-900/20 !border-emerald-100 dark:!border-emerald-800 min-h-[160px]">
+             <i data-lucide="coffee" class="text-emerald-600 dark:text-emerald-400 mb-2 w-8 h-8"></i>
+             <h3 class="font-bold text-lg text-emerald-800 dark:text-emerald-200">Open for Work</h3>
+             <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-1">พร้อมเริ่มงานภายใน 30 วันติดต่อได้เลยครับ</p>
+        </div>
+
+        <!-- 8. Experience (Small) -->
+        <div class="bento-card area-exp flex flex-col justify-center min-h-[160px]">
+            <h3 class="font-bold text-lg mb-2 flex items-center gap-2">
+                <i data-lucide="briefcase" class="w-5 h-5 text-indigo-500"></i>
+                Experience
+            </h3>
+            <ul class="text-sm space-y-2 text-slate-600 dark:text-slate-400">
+                <li class="flex justify-between">
+                    <span>Supervisor Product Engineer</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">2024-Now</span>
+                </li>
+                <li class="flex justify-between">
+                    <span>Junior Product Engineer</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">2022-2024</span>
+                </li>
+            </ul>
+        </div>
+
+    </main>
+
+    <footer class="text-center text-slate-500 text-sm mt-12 mb-6">
+        © 2024 Alex Developer. All rights reserved.
+    </footer>
+
+    <!-- Image Modal (Lightbox) -->
+    <div id="image-modal" class="fixed inset-0 z-[60] hidden" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm transition-opacity cursor-pointer" onclick="closeImageModal()"></div>
+        <!-- Image Container -->
+        <div class="relative z-10 flex min-h-full items-center justify-center p-4 pointer-events-none">
+            <button onclick="closeImageModal()" class="absolute top-4 right-4 text-white hover:text-gray-300 focus:outline-none z-20 pointer-events-auto bg-black/50 rounded-full p-2">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+            <img id="expanded-image" src="" alt="Expanded View" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl object-contain pointer-events-auto">
+        </div>
+    </div>
+
+    <!-- Contact Modal (Popup) -->
+    <div id="contact-modal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <!-- Backdrop (พื้นหลังดำจางๆ) -->
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity opacity-0" id="modal-backdrop"></div>
+
+        <!-- Modal Panel -->
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+                <div class="relative transform overflow-hidden rounded-2xl bg-white dark:bg-slate-800 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg opacity-0 scale-95" id="modal-panel">
+                    
+                    <!-- Header พร้อมปุ่มปิด (X) -->
+                    <div class="bg-indigo-600 px-4 py-4 sm:px-6 flex justify-between items-center">
+                        <h3 class="text-lg font-semibold leading-6 text-white" id="modal-title">ช่องทางการติดต่อ</h3>
+                        <!-- ปุ่มปิดมุมขวาบน -->
+                        <button onclick="closeContactModal()" class="text-indigo-100 hover:text-white hover:bg-indigo-500 rounded-full p-1 focus:outline-none transition">
+                            <i data-lucide="x" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="px-4 py-6 sm:p-6 space-y-4">
+                        <!-- Phone -->
+                        <a href="tel:0615141549" class="flex items-center p-3 rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-indigo-50 dark:hover:bg-slate-700 transition cursor-pointer group">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center mr-4">
+                                <i data-lucide="phone" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">เบอร์โทรศัพท์ (กดเพื่อโทร)</p>
+                                <p class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">061-514-1549</p>
+                            </div>
+                        </a>
+
+                        <!-- Email -->
+                        <a href="mailto:Kritsana.ni.tp@gmail.com" class="flex items-center p-3 rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-indigo-50 dark:hover:bg-slate-700 transition cursor-pointer group">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-4">
+                                <i data-lucide="mail" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">อีเมล</p>
+                                <p class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Kritsana.ni.tp@gmail.com</p>
+                            </div>
+                        </a>
+
+                        <!-- Facebook (เปลี่ยนจาก Line) -->
+                        <!-- อย่าลืมแก้ลิงก์ href เป็น Facebook ของคุณ -->
+                        <a href="https://www.facebook.com/kritsana.nitan" target="_blank" class="flex items-center p-3 rounded-lg bg-slate-50 dark:bg-slate-700/50 hover:bg-indigo-50 dark:hover:bg-slate-700 transition cursor-pointer group">
+                            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-600/10 text-blue-600 flex items-center justify-center mr-4">
+                                <i data-lucide="facebook" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Facebook</p>
+                                <p class="text-lg font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Kritsana Nitan</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Footer พร้อมปุ่มปิดชัดเจน -->
+                    <div class="bg-gray-50 dark:bg-slate-900/50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                        <button type="button" class="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:w-auto" onclick="closeContactModal()">
+                            ปิดหน้าต่าง
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Theme Toggle Logic
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+
+        // Check local storage or system preference
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+        } else {
+            htmlElement.classList.remove('dark');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            if (htmlElement.classList.contains('dark')) {
+                localStorage.theme = 'dark';
+            } else {
+                localStorage.theme = 'light';
+            }
+        });
+
+        // --- Carousel Logic ---
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.carousel-dot');
+        let slideInterval;
+
+        function setSlide(index) {
+            currentSlideIndex = index;
+            updateCarousel();
+            // Reset interval when user manually clicks
+            resetInterval();
+        }
+
+        function updateCarousel() {
+            // Update images
+            slides.forEach((slide, i) => {
+                if (i === currentSlideIndex) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Update dots
+            dots.forEach((dot, i) => {
+                if (i === currentSlideIndex) {
+                    dot.classList.remove('bg-white/50');
+                    dot.classList.add('bg-white');
+                } else {
+                    dot.classList.add('bg-white/50');
+                    dot.classList.remove('bg-white');
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+            updateCarousel();
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 5000); // Auto slide every 5 seconds
+        }
+
+        // Initialize Carousel
+        resetInterval();
+
+
+        // --- Contact Modal Logic ---
+        const contactModal = document.getElementById('contact-modal');
+        const contactModalBackdrop = contactModal.querySelector('#modal-backdrop');
+        const contactModalPanel = contactModal.querySelector('#modal-panel');
+
+        function openContactModal() {
+            contactModal.classList.remove('hidden');
+            setTimeout(() => {
+                contactModalBackdrop.classList.remove('opacity-0');
+                contactModalPanel.classList.remove('opacity-0', 'scale-95');
+                contactModalPanel.classList.add('opacity-100', 'scale-100');
+            }, 10);
+        }
+
+        function closeContactModal() {
+            contactModalBackdrop.classList.add('opacity-0');
+            contactModalPanel.classList.remove('opacity-100', 'scale-100');
+            contactModalPanel.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                contactModal.classList.add('hidden');
+            }, 300);
+        }
+
+        contactModalBackdrop.addEventListener('click', closeContactModal);
+
+        // --- Image Modal Logic ---
+        const imageModal = document.getElementById('image-modal');
+        const expandedImage = document.getElementById('expanded-image');
+
+        function openImageModal() {
+            // Find active slide source
+            const activeSlide = document.querySelector('.carousel-slide.active');
+            if (activeSlide) {
+                expandedImage.src = activeSlide.src;
+                imageModal.classList.remove('hidden');
+            }
+        }
+
+        function closeImageModal() {
+            imageModal.classList.add('hidden');
+        }
+
+        // Global Keydown
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                if (!contactModal.classList.contains('hidden')) closeContactModal();
+                if (!imageModal.classList.contains('hidden')) closeImageModal();
+            }
+        });
+    </script>
+</body>
+</html>
